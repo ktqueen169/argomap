@@ -105,7 +105,7 @@ function holidayPopupContent() {
 function addHolidayMarker() {
 	const icon = L.divIcon({
 		className: "holiday-marker",
-		html: '<span class="holiday-marker-sparkle" role="img" aria-label="A mysterious holiday sparkle">✦</span>',
+		html: '<span class="holiday-marker-sparkle" role="img" aria-label="A little holiday magic">✦</span>',
 		iconSize: [26, 26],
 		iconAnchor: [13, 13],
 		popupAnchor: [0, -10],
@@ -119,7 +119,7 @@ function addHolidayMarker() {
 
 	L.marker(position, {
 		icon,
-		title: "A mysterious holiday sparkle",
+		title: "A little holiday magic",
 		keyboard: true,
 		zIndexOffset: 350,
 	})
