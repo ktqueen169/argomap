@@ -413,6 +413,7 @@ async function loadWorldData() {
 	LOCATIONS = data.locations;
 	DISTRICT_INDEX = Object.fromEntries(DISTRICTS.map((r) => [r.id, r]));
 	renderMapData();
+	map.fire("worlddataready");
 	if (!deepLinkApplied) {
 		applyDeepLinkFromUrl();
 		deepLinkApplied = true;

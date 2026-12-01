@@ -112,10 +112,28 @@ function addHolidayMarker() {
 	});
 
 	const padding = HOLIDAY_CONFIG.markerEdgePadding;
-	const position = [
-		MAP_BUFFER + padding + Math.random() * (MAP_HEIGHT - padding * 2),
-		MAP_BUFFER + padding + Math.random() * (MAP_WIDTH - padding * 2),
-	];
+	const zoom = map.getMinZoom();
+	const pinPoints = [];
+	map.eachLayer((layer) => {
+		if (layer instanceof L.Marker) {
+			pinPoints.push(map.project(layer.getLatLng(), zoom));
+		}
+	});
+	let position;
+	let bestClearance = -1;
+	for (let attempt = 0; attempt < 300; attempt += 1) {
+		const candidate = [
+			MAP_BUFFER + padding + Math.random() * (MAP_HEIGHT - padding * 2),
+			MAP_BUFFER + padding + Math.random() * (MAP_WIDTH - padding * 2),
+		];
+		const point = map.project(candidate, zoom);
+		const clearance = Math.min(...pinPoints.map((pin) => point.distanceTo(pin)));
+		if (clearance > bestClearance) {
+			position = candidate;
+			bestClearance = clearance;
+		}
+		if (clearance >= 48) break;
+	}
 
 	L.marker(position, {
 		icon,
@@ -131,7 +149,8 @@ function initializeHolidayLayer() {
 	if (!holidayIsActive()) return;
 	setHolidayEffects(holidayEffectsEnabled());
 	initializeHolidayEffectsToggle();
-	addHolidayMarker();
+	if (LOCATIONS.length) addHolidayMarker();
+	else map.once("worlddataready", addHolidayMarker);
 }
 
 initializeHolidayLayer();
