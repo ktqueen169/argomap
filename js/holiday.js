@@ -7,7 +7,7 @@ const HOLIDAY_CONFIG = {
 	endDay: 10,
 	timeZone: "America/Los_Angeles",
 	threadUrl: "",
-	markerPosition: [-110, 120],
+	markerEdgePadding: 60,
 };
 
 function holidayDateParts(date = new Date()) {
@@ -111,7 +111,13 @@ function addHolidayMarker() {
 		popupAnchor: [0, -10],
 	});
 
-	L.marker(px(HOLIDAY_CONFIG.markerPosition), {
+	const padding = HOLIDAY_CONFIG.markerEdgePadding;
+	const position = [
+		MAP_BUFFER + padding + Math.random() * (MAP_HEIGHT - padding * 2),
+		MAP_BUFFER + padding + Math.random() * (MAP_WIDTH - padding * 2),
+	];
+
+	L.marker(position, {
 		icon,
 		title: "A mysterious holiday sparkle",
 		keyboard: true,
