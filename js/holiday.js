@@ -6,7 +6,7 @@ const HOLIDAY_CONFIG = {
 	endMonth: 1,
 	endDay: 10,
 	timeZone: "America/Los_Angeles",
-	threadUrl: "",
+	threadUrl: "https://argonaut.jcink.net/index.php?act=ST&f=24&t=1023&st=0",
 	markerEdgePadding: 60,
 };
 
@@ -92,7 +92,7 @@ function initializeHolidayEffectsToggle() {
 
 function holidayPopupContent() {
 	const link = HOLIDAY_CONFIG.threadUrl
-		? `<a class="holiday-popup-link" href="${HOLIDAY_CONFIG.threadUrl}" target="_blank" rel="noopener noreferrer">Visit the holiday thread</a>`
+		? `<a class="holiday-popup-link" href="${HOLIDAY_CONFIG.threadUrl}" target="_blank" rel="noopener noreferrer">Spreading the Holiday Cheer</a>`
 		: '<span class="holiday-popup-link">Holiday thread coming soon</span>';
 
 	return `<div class="holiday-popup">
