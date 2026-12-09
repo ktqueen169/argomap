@@ -37,6 +37,17 @@ function buildSearchIndex(query) {
 			});
 		}
 	});
+	const lithos = window.getLithosEntrance?.();
+	if (lithos && [lithos.name, lithos.desc, ...(lithos.aliases || [])]
+		.some((text) => text?.toLowerCase().includes(q))) {
+		out.unshift({
+			type: "location",
+			loc: lithos,
+			floorIndex: null,
+			label: lithos.name,
+			meta: "Moving entrance · Portals",
+		});
+	}
 	return out.slice(0, 12);
 }
 

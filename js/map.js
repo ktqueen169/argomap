@@ -259,6 +259,9 @@ function openLocationById(locId, floorIndex = null, center = true) {
 }
 
 function openHiddenLocationById(locId) {
+	if (locId === "lithos" && markerMap.lithos) {
+		return openLocationById(locId);
+	}
 	const raw = RAW_LOCATIONS.find(
 		(loc) => loc?.id === locId && loc.hidden === true,
 	);
@@ -280,6 +283,7 @@ function openHiddenLocationById(locId) {
 }
 
 window.openHiddenLocationById = openHiddenLocationById;
+window.getLithosEntrance = () => markerMap.lithos?.loc || null;
 
 function openDistrictById(districtId) {
 	const polygon = districtPolygons[districtId];
@@ -358,6 +362,43 @@ function renderMapData() {
 		categoryGroups[loc.cat].addLayer(marker);
 		markerMap[loc.id] = { marker, loc };
 	});
+
+	const lithos = sanitizeLocation(RAW_LOCATIONS.find(
+		(loc) => loc?.id === "lithos" && loc.hidden === true,
+	));
+	if (lithos) {
+		const padding = 140;
+		const regions = [imageBounds, gateImageBounds];
+		const zoom = map.getMinZoom();
+		const occupied = [];
+		map.eachLayer((layer) => {
+			if (layer instanceof L.Marker) occupied.push(map.project(layer.getLatLng(), zoom));
+		});
+		let position;
+		let bestClearance = -1;
+		for (let attempt = 0; attempt < 300; attempt += 1) {
+			const region = regions[Math.floor(Math.random() * regions.length)];
+			const candidate = [
+				region[0][0] + padding + Math.random() * (region[1][0] - region[0][0] - 2 * padding),
+				region[0][1] + padding + Math.random() * (region[1][1] - region[0][1] - 2 * padding),
+			];
+			const point = map.project(candidate, zoom);
+			const clearance = Math.min(Infinity, ...occupied.map((pin) => point.distanceTo(pin)));
+			if (clearance > bestClearance) {
+				position = candidate;
+				bestClearance = clearance;
+			}
+			if (clearance >= 48) break;
+		}
+		const marker = L.marker(position, {
+			icon: makeIcon(lithos.cat, districtForLocation(lithos)),
+			title: "Lithos",
+			keyboard: true,
+			zIndexOffset: 350,
+		}).bindPopup(makePopup(lithos), EDGE_POPUP_OPTIONS).addTo(map);
+		marker.on("click", () => updateUrlParams({ loc: lithos.id, district: null, floor: null }));
+		markerMap.lithos = { marker, loc: lithos };
+	}
 
 	if (layersControl) map.removeControl(layersControl);
 	const categories = Object.fromEntries(

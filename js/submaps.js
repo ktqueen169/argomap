@@ -55,11 +55,22 @@ function makeSubmapPopup(location, data) {
 		.filter(Boolean)
 		.join(";");
 
-	return `<div class="popup-body" style="${style}">
+	const body = `<div class="popup-body" style="${style}">
 		<div class="popup-title">${escapeHtml(location.name)}</div>
 		<div class="popup-cat">${escapeHtml(category?.label || location.cat || "Location")}</div>
-		${location.desc ? `<div class="popup-desc">${escapeHtml(location.desc)}</div>` : ""}
+		${popupDetails(location)}
 	</div>`;
+	if (!Array.isArray(location.floors) || !location.floors.length) return body;
+	const tabs = location.floors.map((floor, index) =>
+		`<div class="vtab-btn ${index === 0 ? "active" : ""}" data-i="${index}">${escapeHtml(floor.name)}</div>`,
+	).join("");
+	const panels = location.floors.map((floor, index) =>
+		`<div class="floor-panel" data-i="${index}" style="display:${index === 0 ? "block" : "none"}">
+			<div class="popup-title">${escapeHtml(floor.name)}</div>
+			${popupDetails(floor.vacant ? { ...floor, owner: floor.owner || location.owner, owners: floor.owners || location.owners } : floor, location)}
+		</div>`,
+	).join("");
+	return `<div class="popup-shell">${body}<div class="vtab-container"><div class="vtab-list">${tabs}</div><div>${panels}</div></div></div>`;
 }
 
 function renderSubmapMarkers(data) {
@@ -172,6 +183,19 @@ async function openSubmap(submapId) {
 				const element = document.getElementById(id);
 				L.DomEvent.disableClickPropagation(element);
 				L.DomEvent.disableScrollPropagation(element);
+			});
+			submap.on("popupopen", (event) => {
+				const element = event.popup.getElement();
+				const buttons = element.querySelectorAll(".vtab-btn");
+				const panels = element.querySelectorAll(".floor-panel");
+				buttons.forEach((button) => {
+					button.onclick = () => {
+						buttons.forEach((item) => item.classList.toggle("active", item === button));
+						panels.forEach((panel) => {
+							panel.style.display = panel.dataset.i === button.dataset.i ? "block" : "none";
+						});
+					};
+				});
 			});
 			submap.on("click", (event) => {
 				hideSearchResults();

@@ -5,6 +5,7 @@ const HOLIDAY_CONFIG = {
 	startDay: 1,
 	endMonth: 1,
 	endDay: 10,
+	snowEndMonth: 2,
 	timeZone: "America/Los_Angeles",
 	threadUrl: "https://argonaut.jcink.net/index.php?act=ST&f=24&t=1023&st=0",
 	markerEdgePadding: 60,
@@ -28,6 +29,19 @@ function holidayScheduleIsActive(date = new Date()) {
 		month < HOLIDAY_CONFIG.endMonth ||
 		(month === HOLIDAY_CONFIG.endMonth && day <= HOLIDAY_CONFIG.endDay)
 	);
+}
+
+function snowScheduleIsActive(date = new Date()) {
+	const { month } = holidayDateParts(date);
+	return month >= HOLIDAY_CONFIG.startMonth ||
+		(month >= 1 && month <= HOLIDAY_CONFIG.snowEndMonth);
+}
+
+function snowIsActive() {
+	const override = new URLSearchParams(window.location.search).get("snow");
+	if (override === "1") return true;
+	if (override === "0") return false;
+	return snowScheduleIsActive();
 }
 
 function holidayIsActive() {
@@ -68,16 +82,19 @@ function holidayEffectsEnabled() {
 }
 
 function setHolidayEffects(enabled) {
-	document.body.classList.toggle("holiday-effects", enabled);
-	if (enabled) addHolidaySnow();
+	const holidayActive = holidayIsActive();
+	const snowActive = snowIsActive();
+	document.body.classList.toggle("holiday-effects", enabled && holidayActive);
+	if (enabled && snowActive) addHolidaySnow();
 	else document.querySelector(".holiday-snow")?.remove();
 	try {
 		localStorage.setItem(HOLIDAY_EFFECTS_STORAGE_KEY, enabled ? "on" : "off");
 	} catch {}
 	document.querySelectorAll(".holiday-effects-toggle").forEach((button) => {
 		button.setAttribute("aria-pressed", String(enabled));
-		button.setAttribute("aria-label", `Holiday effects ${enabled ? "on" : "off"}`);
-		button.title = `Holiday effects ${enabled ? "on" : "off"}`;
+		const label = holidayActive ? "Holiday effects" : "Snow";
+		button.setAttribute("aria-label", `${label} ${enabled ? "on" : "off"}`);
+		button.title = `${label} ${enabled ? "on" : "off"}`;
 	});
 }
 
@@ -146,9 +163,10 @@ function addHolidayMarker() {
 }
 
 function initializeHolidayLayer() {
-	if (!holidayIsActive()) return;
+	if (!holidayIsActive() && !snowIsActive()) return;
 	setHolidayEffects(holidayEffectsEnabled());
 	initializeHolidayEffectsToggle();
+	if (!holidayIsActive()) return;
 	if (LOCATIONS.length) addHolidayMarker();
 	else map.once("worlddataready", addHolidayMarker);
 }
