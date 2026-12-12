@@ -51,6 +51,24 @@
     "link": "https://argonaut.jcink.net/index.php?showtopic=50&st=0&#entry104",
     "district": "Throat"
   },
+ {
+    "id": "snowy-cabins",
+    "cat": "residences",
+    "pos": [
+      -155,
+      26
+    ],
+    "name": "Snowy Cabins",
+    "aliases": [
+      "cabin",
+      "snow",
+      "cozy"
+    ],
+    "img": "images/snowy.png",
+    "desc": "Cabins scattered around the snowy landscape of the Throat of the World.",
+    "link": "https://argonaut.jcink.net/index.php?showtopic=1051&st=0&#entry4355",
+    "district": "Throat"
+  },
   {
     "id": "throat-of-the-world",
     "cat": "parks",
